@@ -5,6 +5,7 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var dates = require('../lib/dates');
 
 var router = express.Router();
 
@@ -16,6 +17,12 @@ router.get('/orders', function (req, res) {
     from: req.query.from || '',
     to: req.query.to || ''
   };
+  if (filters.from && !dates.toSortableDateKey(filters.from)) {
+    return res.status(400).json({ error: 'Invalid start date' });
+  }
+  if (filters.to && !dates.toSortableDateKey(filters.to)) {
+    return res.status(400).json({ error: 'Invalid end date' });
+  }
   res.json(orders.list(db, filters));
 });
 
